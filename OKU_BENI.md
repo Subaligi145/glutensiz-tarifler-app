@@ -1,33 +1,16 @@
 # Glutensiz Tarifler - Kurulum
 
+Canlı site: https://glutensiz-tarifler-tr.web.app
+
 ## 1. Projeyi Android Studio'da Aç
 
-1. Bu klasörü (`glutensiz_tarifler`) bilgisayarına indir/kopyala
-2. Android Studio'yu aç → **Open** → bu klasörü seç
-3. Android Studio Flutter projesini tanıyacak, sağ alt köşede "Pub get" işlemi otomatik başlayabilir. Başlamazsa terminalden:
+1. Android Studio'yu aç → **Open** → bu klasörü (`glutensiz_tarifler`) seç
+2. "Pub get" kendiliğinden başlamazsa terminalden:
    ```
    flutter pub get
    ```
 
-## 2. GitHub Reposunu Hazırla
-
-1. GitHub'da yeni bir **public** repo oluştur (örnek: `glutensiz-tarifler`)
-2. Bu klasördeki `tarifler.json` dosyasını o repoya yükle
-3. Dosyaya tıkla → sağ üstteki **Raw** butonuna bas → çıkan URL'yi kopyala
-   (şuna benzer olacak: `https://raw.githubusercontent.com/KULLANICI_ADIN/glutensiz-tarifler/main/tarifler.json`)
-
-## 3. Kodda URL'yi Güncelle
-
-`lib/services/recipe_service.dart` dosyasını aç, şu satırı bul:
-
-```dart
-static const String jsonUrl =
-    'https://raw.githubusercontent.com/KULLANICI_ADIN/glutensiz-tarifler/main/tarifler.json';
-```
-
-`KULLANICI_ADIN` ve repo adını kendi GitHub bilgilerinle değiştir.
-
-## 4. Çalıştır
+## 2. Çalıştır
 
 Android Studio'da telefonunu bağla (ya da emülatör aç) ve yeşil **Run** (▶) butonuna bas.
 Ya da terminalden:
@@ -35,16 +18,27 @@ Ya da terminalden:
 flutter run
 ```
 
-## 5. Nasıl Güncelleme Yaparsın?
+## 3. Tarifler nereden geliyor?
 
-Yeni tarif eklemek/düzenlemek için:
-1. GitHub'da `tarifler.json` dosyasını aç
-2. Sağ üstteki kalem (✏️) ikonuna tıkla
-3. Yeni tarif ekle (aynı formatta, `id` değerini benzersiz tut)
-4. Altta **"Commit changes"** butonuna bas
+Tarifler `web/tarifler.json` dosyasındadır. Bu dosya siteyle birlikte yayınlanır ve
+uygulama (web, Android, diğerleri) her açılışta şu adresten okur:
 
-Uygulama her açıldığında (veya sağ üstteki yenile ikonuna basıldığında) bu dosyayı otomatik çeker —
-uygulamayı yeniden kurmana gerek kalmaz.
+    https://glutensiz-tarifler-tr.web.app/tarifler.json
+
+(Eskiden GitHub'daki `Glutensiz-` reposundan okunuyordu; repolar gizlendiği için
+veri siteye taşındı.)
+
+## 4. Tarif ekleme / düzenleme
+
+1. `web/tarifler.json` dosyasını aç, aynı formatta tarif ekle (`id` benzersiz olsun)
+2. Siteyi yeniden yayınla:
+   ```
+   flutter build web
+   firebase deploy --only hosting
+   ```
+
+Uygulamayı yeniden kurmaya gerek yok: açılışta (ya da yenile ↻ düğmesiyle) yeni
+dosyayı çeker.
 
 ## Tarif Formatı
 
@@ -57,32 +51,23 @@ uygulamayı yeniden kurmana gerek kalmaz.
   "sure": "30 dk",
   "porsiyon": 4,
   "malzemeler": ["malzeme 1", "malzeme 2"],
-  "adimlar": ["adım 1", "adım 2"]
+  "adimlar": ["adım 1", "adım 2"],
+  "resim": "https://... (isteğe bağlı)"
 }
 ```
 
-**Not:** `etiketler` listesine `"glutensiz"` eklersen, o tarif otomatik olarak
-"Sadece Glutensiz" filtresinde görünür ve yeşil bir onay işareti alır.
-
-## Sorun Giderme
-
-- **"Tarifler yüklenemedi" hatası alıyorsan:** GitHub repo'nun **public** olduğundan
-  ve URL'nin doğru kopyalandığından emin ol (raw.githubusercontent.com ile başlamalı).
-- **JSON hata veriyorsa:** [jsonlint.com](https://jsonlint.com) üzerinden dosyanı
-  yapıştırıp format hatası olup olmadığını kontrol edebilirsin.
-
-## Web sitesi (Firebase Hosting)
-
-Canlı adres: https://glutensiz-tarifler-tr.web.app
-
-Güncellemek için:
-```
-flutter build web
-firebase deploy --only hosting
-```
+**Not:** `etiketler` listesine `"glutensiz"` eklersen, o tarif "Sadece Glutensiz"
+filtresinde görünür ve yeşil bir onay işareti alır.
 
 ## Çevrimdışı kullanım
 
 Ana ekranın sağ üstündeki indirme (⬇) düğmesi tüm tarifleri cihaza kaydeder.
 İnternet yokken uygulama bu kopyayı gösterir; internet varken kopya her açılışta
 kendiliğinden güncellenir. Fotoğraflar için internet gerekir.
+
+## Sorun Giderme
+
+- **"Tarifler yüklenemedi":** İnternet bağlantısını ve
+  https://glutensiz-tarifler-tr.web.app/tarifler.json adresinin açıldığını kontrol et.
+- **JSON hata veriyorsa:** [jsonlint.com](https://jsonlint.com) üzerinden dosyayı
+  yapıştırıp format hatası olup olmadığını kontrol edebilirsin.

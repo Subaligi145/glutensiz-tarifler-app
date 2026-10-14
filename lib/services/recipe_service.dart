@@ -14,10 +14,10 @@ class TarifSonucu {
 }
 
 class RecipeService {
-  // BURAYI KENDİ GITHUB RAW LİNKİNLE DEĞİŞTİR
-  // Örnek: https://raw.githubusercontent.com/kullaniciadi/repo-adi/main/tarifler.json
+  // Tarifler sitenin kendisinden gelir (web/tarifler.json, Firebase Hosting).
+  // Değiştirmek için web/tarifler.json düzenlenip site yeniden yayınlanır.
   static const String jsonUrl =
-      'https://raw.githubusercontent.com/Subaligi145/Glutensiz-/refs/heads/main/tarifler.json';
+      'https://glutensiz-tarifler-tr.web.app/tarifler.json';
 
   /// Testlerde sahte istemci verilebilir.
   RecipeService({http.Client? client}) : _client = client ?? http.Client();
