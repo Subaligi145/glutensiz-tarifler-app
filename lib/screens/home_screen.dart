@@ -3,6 +3,7 @@ import '../main.dart';
 import '../models/recipe.dart';
 import '../services/recipe_service.dart';
 import '../utils/kategori_stil.dart';
+import 'asistan_screen.dart';
 import 'recipe_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -192,6 +193,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     _yuvarlakDugme(
                       colorScheme,
+                      ipucu: 'Mutfak asistanı',
+                      onPressed: _tumTarifler.isEmpty
+                          ? null
+                          : () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      AsistanScreen(tarifler: _tumTarifler),
+                                ),
+                              ),
+                      child: const Text('🌾', style: TextStyle(fontSize: 20)),
+                    ),
+                    const SizedBox(width: 8),
+                    _yuvarlakDugme(
+                      colorScheme,
                       ipucu: _kayitZamani == null
                           ? 'Çevrimdışı kullanım için indir'
                           : 'Çevrimdışı kopya',
@@ -368,7 +384,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => RecipeDetailScreen(recipe: tarif),
+                    builder: (context) =>
+                        RecipeDetailScreen(recipe: tarif, tumTarifler: _tumTarifler),
                   ),
                 );
               },

@@ -2,17 +2,36 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../models/recipe.dart';
 import '../utils/kategori_stil.dart';
+import 'asistan_screen.dart';
 
 class RecipeDetailScreen extends StatelessWidget {
   final Recipe recipe;
 
-  const RecipeDetailScreen({super.key, required this.recipe});
+  /// Asistanın diğer tarifleri de önerebilmesi için tüm liste.
+  final List<Recipe> tumTarifler;
+
+  const RecipeDetailScreen({super.key, required this.recipe, this.tumTarifler = const []});
 
   @override
   Widget build(BuildContext context) {
     final stil = kategoriStili(recipe.kategori);
     return Scaffold(
       backgroundColor: kremArkaPlan,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AsistanScreen(
+              tarifler: tumTarifler.isEmpty ? [recipe] : tumTarifler,
+              baglam: recipe,
+            ),
+          ),
+        ),
+        backgroundColor: const Color(0xFF2E9E6B),
+        foregroundColor: Colors.white,
+        icon: const Text('🌾', style: TextStyle(fontSize: 18)),
+        label: const Text('Tarifi uyarla', style: TextStyle(fontWeight: FontWeight.w700)),
+      ),
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
