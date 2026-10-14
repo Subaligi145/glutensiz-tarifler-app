@@ -70,3 +70,19 @@ uygulamayı yeniden kurmana gerek kalmaz.
   ve URL'nin doğru kopyalandığından emin ol (raw.githubusercontent.com ile başlamalı).
 - **JSON hata veriyorsa:** [jsonlint.com](https://jsonlint.com) üzerinden dosyanı
   yapıştırıp format hatası olup olmadığını kontrol edebilirsin.
+
+## Web sitesi (Firebase Hosting)
+
+Canlı adres: https://glutensiz-tarifler-tr.web.app
+
+Güncellemek için:
+```
+flutter build web
+firebase deploy --only hosting
+```
+
+## Çevrimdışı kullanım
+
+Ana ekranın sağ üstündeki indirme (⬇) düğmesi tüm tarifleri cihaza kaydeder.
+İnternet yokken uygulama bu kopyayı gösterir; internet varken kopya her açılışta
+kendiliğinden güncellenir. Fotoğraflar için internet gerekir.
