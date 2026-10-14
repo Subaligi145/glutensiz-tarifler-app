@@ -22,6 +22,13 @@ class _HomeScreenState extends State<HomeScreen> {
   String _aramaMetni = '';
   String _seciliKategori = 'Tümü';
 
+  /// İnternet yok, cihazdaki kopya gösteriliyor.
+  bool _cevrimdisi = false;
+
+  /// Çevrimdışı kopyanın kayıt zamanı; kopya yoksa null.
+  DateTime? _kayitZamani;
+  bool _kaydediliyor = false;
+
   @override
   void initState() {
     super.initState();
@@ -34,17 +41,91 @@ class _HomeScreenState extends State<HomeScreen> {
       _hata = null;
     });
     try {
-      final tarifler = await _service.fetchRecipes();
+      final sonuc = await _service.fetchRecipes();
+      final zaman = await _service.kayitZamani();
+      if (!mounted) return;
       setState(() {
-        _tumTarifler = tarifler;
-        _filtreliTarifler = tarifler;
+        _tumTarifler = sonuc.tarifler;
+        _cevrimdisi = sonuc.cevrimdisi;
+        _kayitZamani = zaman;
         _yukleniyor = false;
       });
+      _filtreUygula();
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _hata = e.toString();
         _yukleniyor = false;
       });
+    }
+  }
+
+  String _tarih(DateTime t) {
+    String iki(int n) => n.toString().padLeft(2, '0');
+    return '${iki(t.day)}.${iki(t.month)}.${t.year} ${iki(t.hour)}:${iki(t.minute)}';
+  }
+
+  void _bildir(String metin) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(metin)));
+  }
+
+  Future<void> _cevrimdisiKaydet() async {
+    setState(() => _kaydediliyor = true);
+    try {
+      await _service.cevrimdisiKaydet();
+      final zaman = await _service.kayitZamani();
+      if (!mounted) return;
+      setState(() => _kayitZamani = zaman);
+      _bildir('${_tumTarifler.length} tarif cihaza kaydedildi. '
+          'Artık internetsiz de açılır.');
+    } catch (e) {
+      if (mounted) _bildir('Kaydedilemedi, internet bağlantını kontrol et.');
+    } finally {
+      if (mounted) setState(() => _kaydediliyor = false);
+    }
+  }
+
+  /// İndirme düğmesi: kopya yoksa kaydeder, varsa güncelle/sil seçenekleri.
+  Future<void> _cevrimdisiMenusu() async {
+    final zaman = _kayitZamani;
+    if (zaman == null) return _cevrimdisiKaydet();
+    final secim = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.download_done_rounded),
+              title: const Text('Tarifler cihazda kayıtlı'),
+              subtitle: Text('Son kayıt: ${_tarih(zaman)}\n'
+                  'İnternet varken her açılışta kendiliğinden güncellenir.'),
+              isThreeLine: true,
+            ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.sync_rounded),
+              title: const Text('Şimdi güncelle'),
+              onTap: () => Navigator.pop(context, 'guncelle'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline_rounded),
+              title: const Text('Çevrimdışı kopyayı sil'),
+              onTap: () => Navigator.pop(context, 'sil'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (secim == 'guncelle') {
+      await _cevrimdisiKaydet();
+    } else if (secim == 'sil') {
+      await _service.cevrimdisiSil();
+      if (!mounted) return;
+      setState(() => _kayitZamani = null);
+      _bildir('Çevrimdışı kopya silindi.');
     }
   }
 
@@ -109,27 +190,66 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: colorScheme.primary.withValues(alpha: 0.15),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: IconButton(
-                        icon: Icon(Icons.refresh_rounded,
-                            color: colorScheme.primary),
-                        onPressed: _tarifleriYukle,
-                      ),
+                    _yuvarlakDugme(
+                      colorScheme,
+                      ipucu: _kayitZamani == null
+                          ? 'Çevrimdışı kullanım için indir'
+                          : 'Çevrimdışı kopya',
+                      onPressed: _kaydediliyor || _tumTarifler.isEmpty
+                          ? null
+                          : _cevrimdisiMenusu,
+                      child: _kaydediliyor
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Icon(
+                              _kayitZamani == null
+                                  ? Icons.download_rounded
+                                  : Icons.download_done_rounded,
+                              color: colorScheme.primary,
+                            ),
+                    ),
+                    const SizedBox(width: 8),
+                    _yuvarlakDugme(
+                      colorScheme,
+                      ipucu: 'Yenile',
+                      onPressed: _tarifleriYukle,
+                      child: Icon(Icons.refresh_rounded,
+                          color: colorScheme.primary),
                     ),
                   ],
                 ),
               ),
+              if (_cevrimdisi && !_yukleniyor)
+                Container(
+                  margin: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.wifi_off_rounded,
+                          size: 20, color: colorScheme.onSurfaceVariant),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'İnternet yok — cihazdaki kopya gösteriliyor'
+                          '${_kayitZamani == null ? '' : ' (${_tarih(_kayitZamani!)})'}. '
+                          'Fotoğraflar internet gelince görünür.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                 child: TextField(
@@ -330,6 +450,28 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _yuvarlakDugme(
+    ColorScheme colorScheme, {
+    required String ipucu,
+    required VoidCallback? onPressed,
+    required Widget child,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.primary.withValues(alpha: 0.15),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: IconButton(tooltip: ipucu, icon: child, onPressed: onPressed),
     );
   }
 
