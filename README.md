@@ -1,17 +1,19 @@
-# glutensiz_tarifler
+# Glutensiz Tarifler 🌾
 
-A new Flutter project.
+Çölyak hastaları ve glütensiz beslenenler için Flutter tarif uygulaması.
+*A Flutter recipe app for people on a gluten-free diet.*
 
-## Getting Started
+## Özellikler
+- Kategorilere ayrılmış glütensiz tarif kataloğu ve tarif detayları
+- Tarifler uzaktan JSON'dan yüklenir (Firebase Hosting), cihazda önbelleklenir
+- **Cihaz içi tarif asistanı**: internet veya ücretli yapay zekâ gerektirmeden Türkçe soruları anlar,
+  tarif önerir ve tarifi dönüştürür (ör. yumurtasız, 4 kişilik)
 
-This project is a starting point for a Flutter application.
+## Teknolojiler
+Flutter · Dart · http · shared_preferences · google_fonts · Firebase Hosting
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Çalıştırma
+```bash
+flutter pub get
+flutter run
+```
